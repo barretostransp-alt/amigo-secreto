@@ -165,7 +165,6 @@ var state = {
   sorteioEstado: null,
   nomeDigitado: '',
   corEscolhida: null,
-  resultadoNomeDigitado: '',
   resultadoSituacao: 'parado', // parado | carregando | aguardando | nao-cadastrado | depois-do-sorteio | pronto
   meuResultado: null,
   carregandoAcao: false,
@@ -173,7 +172,12 @@ var state = {
   erroCarregar: false
 };
 
-try { state.resultadoNomeDigitado = localStorage.getItem(LS_NOME) || ''; } catch(e){}
+// Nome fixo do aparelho — vem só do cadastro feito aqui, nunca de um campo
+// digitável na aba "Meu resultado" (ninguém digita o nome de outra pessoa
+// pra espiar o resultado dela).
+function nomeRegistradoNesteAparelho(){
+  try { return (localStorage.getItem(LS_NOME) || '').trim(); } catch(e){ return ''; }
+}
 
 var toastTimer = null;
 function toast(msg){
@@ -204,10 +208,9 @@ function carregarEstadoMaster(){
 }
 
 function verificarResultado(){
-  var nome = (state.resultadoNomeDigitado || '').trim();
+  var nome = nomeRegistradoNesteAparelho();
   if (!nome){ state.resultadoSituacao = 'parado'; render(); return; }
   state.resultadoSituacao = 'carregando'; render();
-  try { localStorage.setItem(LS_NOME, nome); } catch(e){}
   apiGet('obterMeuResultado', { nome: nome }).then(function(r){
     state.resultadoSituacao = r.situacao;
     state.meuResultado = r;
@@ -328,10 +331,16 @@ function telaCadastro(){
 }
 
 function telaResultado(){
-  var html = '<div class="card">' +
-    '<label class="field-label">Seu nome (como cadastrou)</label>' +
-    '<input type="text" id="input-resultado-nome" maxlength="60" placeholder="Digite seu nome" autocomplete="off" value="'+esc(state.resultadoNomeDigitado)+'" oninput="state.resultadoNomeDigitado=this.value">' +
-    '<button class="btn btn-primario" onclick="verificarResultado()">🔎 Ver meu resultado</button>' +
+  var nome = nomeRegistradoNesteAparelho();
+
+  if (!nome){
+    return '<div class="card vazio"><div class="emoji-grande">🙋</div>' +
+      '<p>Você ainda não se cadastrou neste aparelho. Vá até a aba <b>Participar</b> primeiro — depois seu resultado aparece aqui, só pra você.</p></div>';
+  }
+
+  var html = '<div class="card card-tight">' +
+    '<span class="field-label">Conferindo o resultado de</span>' +
+    '<p style="font-size:17px;font-weight:700">'+esc(nome)+'</p>' +
   '</div>';
 
   if (state.resultadoSituacao === 'carregando'){
@@ -397,7 +406,7 @@ function fmtData(iso){
   } catch(e){ return ''; }
 }
 
-window.mudarAba = function(valor){ state.tab = valor; render(); if (valor === 'resultado' && state.resultadoNomeDigitado) verificarResultado(); };
+window.mudarAba = function(valor){ state.tab = valor; render(); if (valor === 'resultado' && nomeRegistradoNesteAparelho()) verificarResultado(); };
 window.escolherCor = function(id){ state.corEscolhida = id; render(); };
 window.pedirReset = function(){ state.mostrarConfirmReset = true; render(); };
 window.fecharReset = function(){ state.mostrarConfirmReset = false; render(); };
