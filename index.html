@@ -223,9 +223,22 @@ function verificarResultado(){
 }
 
 /* ---------- ações ---------- */
+// Cor atual de quem já se cadastrou neste aparelho — só pra pré-selecionar o
+// swatch ao reabrir a aba, não tem função de segurança.
+function minhaCorAtual_(){
+  var nome = nomeRegistradoNesteAparelho();
+  if (!nome) return null;
+  var alvo = nome.trim().toLowerCase();
+  for (var i = 0; i < state.participantes.length; i++) {
+    if ((state.participantes[i].nome || '').trim().toLowerCase() === alvo) return state.participantes[i].cor;
+  }
+  return null;
+}
+
 function cadastrar(){
-  var nome = (state.nomeDigitado || '').trim();
-  var cor = state.corEscolhida;
+  var nomeFixo = nomeRegistradoNesteAparelho();
+  var nome = nomeFixo || (state.nomeDigitado || '').trim();
+  var cor = state.corEscolhida || (nomeFixo ? minhaCorAtual_() : null);
   if (!nome){ toast('Digite seu nome.'); return; }
   if (!cor){ toast('Escolha uma cor.'); return; }
   state.carregandoAcao = true; render();
@@ -311,17 +324,25 @@ function telaParticipante(){
 }
 
 function telaCadastro(){
-  var html = '<div class="card">' +
-    '<label class="field-label">Seu nome</label>' +
-    '<input type="text" id="input-nome" maxlength="60" placeholder="Como te chamam no grupo" autocomplete="off" value="'+esc(state.nomeDigitado)+'" oninput="state.nomeDigitado=this.value">' +
+  var nomeFixo = nomeRegistradoNesteAparelho();
+  var corParaExibir = state.corEscolhida || (nomeFixo ? minhaCorAtual_() : null);
+
+  var campoNome = nomeFixo
+    ? '<label class="field-label">Seu nome</label>' +
+      '<p style="font-size:16px;font-weight:700">' + esc(nomeFixo) + '</p>' +
+      '<p style="font-size:11.5px;color:var(--text-faint)">Nome cadastrado neste aparelho. Pra trocar o nome, peça pro organizador apagar seu cadastro.</p>'
+    : '<label class="field-label">Seu nome</label>' +
+      '<input type="text" id="input-nome" maxlength="60" placeholder="Como te chamam no grupo" autocomplete="off" value="'+esc(state.nomeDigitado)+'" oninput="state.nomeDigitado=this.value">';
+
+  var html = '<div class="card">' + campoNome +
     '<label class="field-label">Sua cor</label>' +
     '<div class="swatch-grid">' + CORES.map(function(c){
-      var sel = state.corEscolhida === c.id;
+      var sel = corParaExibir === c.id;
       return '<button type="button" class="swatch" style="--c:'+c.hex+'" aria-pressed="'+sel+'" onclick="escolherCor(\''+c.id+'\')">' +
         '<span class="check">✓</span><span class="bola"></span><span class="nome-cor">'+esc(c.nome)+'</span></button>';
     }).join('') + '</div>' +
     '<button class="btn btn-primario" '+(state.carregandoAcao?'disabled':'')+' onclick="cadastrar()">' +
-      (state.carregandoAcao ? 'Salvando…' : '🎁 Entrar no sorteio') +
+      (state.carregandoAcao ? 'Salvando…' : (nomeFixo ? '🎨 Atualizar cor' : '🎁 Entrar no sorteio')) +
     '</button></div>';
   html += '<div class="card card-tight">' +
     '<div class="linha-status"><span class="field-label" style="text-transform:none;font-size:13px">Quem já entrou</span>' +
