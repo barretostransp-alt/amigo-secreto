@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Amigo Secreto</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#FFF6F1; --surface:#FFFFFF; --surface-2:#FFEADE; --border:#F0DAC9;
+  --text:#2B1B22; --text-dim:#8A6D74; --text-faint:#B79AA0;
+  --accent:#C97A1F; --accent-ink:#2B1B22; --accent-soft:#FBE4C4;
+  --berry:#C23B52; --berry-soft:#FADADF;
+  --pine:#1F7A52; --pine-soft:#DBF2E5;
+  --radius-lg:20px; --radius-md:14px; --radius-sm:10px;
+  --font-display:Georgia,'Times New Roman',serif;
+  --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --bg:#1B1018; --surface:#271821; --surface-2:#34202C; --border:#4A2E3C;
+    --text:#F7ECE8; --text-dim:#CBA8B2; --text-faint:#8C6A75;
+    --accent:#EAA94A; --accent-ink:#241208; --accent-soft:#4A3419;
+    --berry:#F0778B; --berry-soft:#4A2430;
+    --pine:#5BC694; --pine-soft:#1E3A2C;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;padding-top:var(--safe-t);padding-bottom:var(--safe-b)}
+h1,h2,h3{font-family:var(--font-display);margin:0}
+p{margin:0}
+button{font-family:inherit}
+.wrap{max-width:430px;margin:0 auto;padding:18px 18px 40px;min-height:100vh;display:flex;flex-direction:column;gap:16px}
+.topo{display:flex;align-items:center;gap:12px;padding-top:6px}
+.topo-emoji{width:46px;height:46px;flex-shrink:0;border-radius:14px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:24px}
+.topo h1{font-size:21px;font-weight:700;color:var(--text)}
+.topo .sub{font-size:12.5px;color:var(--text-dim);margin-top:2px}
+.confete{height:6px;border-radius:6px;margin:2px 0 4px;background:repeating-linear-gradient(90deg,var(--accent) 0 10px,var(--berry) 10px 20px,var(--pine) 20px 30px,transparent 30px 38px);opacity:.55}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;display:flex;flex-direction:column;gap:12px}
+.card-tight{padding:14px 16px;gap:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+.badge-accent{background:var(--accent-soft);color:var(--accent)}
+.badge-pine{background:var(--pine-soft);color:var(--pine)}
+.tabs{display:flex;gap:6px;background:var(--surface-2);border-radius:14px;padding:4px}
+.tab-btn{flex:1;border:none;background:transparent;color:var(--text-dim);font-weight:700;font-size:13.5px;padding:11px 6px;border-radius:11px;cursor:pointer}
+.tab-btn[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+label.field-label{font-size:12.5px;font-weight:700;color:var(--text-dim);letter-spacing:.03em;text-transform:uppercase}
+input[type="text"]{width:100%;font-size:16.5px;font-family:inherit;color:var(--text);background:var(--surface-2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:13px 14px;outline:none}
+input[type="text"]:focus{border-color:var(--accent)}
+input[type="text"]::placeholder{color:var(--text-faint)}
+.swatch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.swatch{position:relative;border:2px solid var(--border);border-radius:var(--radius-md);padding:12px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:7px;background:var(--surface);cursor:pointer;min-height:76px;justify-content:center}
+.swatch:active{transform:scale(.97)}
+.swatch[aria-pressed="true"]{border-color:var(--c);border-width:2.5px}
+.swatch .bola{width:30px;height:30px;border-radius:50%;background:var(--c);border:2px solid rgba(0,0,0,.08);box-shadow:0 2px 5px rgba(0,0,0,.15)}
+.swatch .nome-cor{font-size:11.5px;font-weight:700;color:var(--text)}
+.swatch .check{position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:50%;background:var(--c);color:#fff;display:none;align-items:center;justify-content:center;font-size:11px;border:2px solid var(--surface)}
+.swatch[aria-pressed="true"] .check{display:flex}
+.btn{width:100%;border:none;border-radius:var(--radius-md);padding:15px 16px;font-weight:800;font-size:15.5px;cursor:pointer;min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.985)}
+.btn-primario{background:var(--accent);color:var(--accent-ink)}
+.btn-secundario{background:var(--surface-2);color:var(--text);border:1.5px solid var(--border)}
+.btn-perigo{background:var(--berry-soft);color:var(--berry)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.lista{display:flex;flex-direction:column;gap:8px}
+.item-pessoa{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:var(--radius-sm);background:var(--surface-2)}
+.dot{width:16px;height:16px;border-radius:50%;background:var(--c);flex-shrink:0;border:2px solid rgba(0,0,0,.08)}
+.item-pessoa .nome{font-weight:600;font-size:14.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-pessoa .cor-label{font-size:11.5px;color:var(--text-dim);font-weight:600}
+.vazio{text-align:center;padding:26px 14px;color:var(--text-dim);display:flex;flex-direction:column;align-items:center;gap:10px}
+.vazio .emoji-grande{font-size:34px}
+.vazio p{font-size:13.5px;line-height:1.5}
+.reveal{text-align:center;padding:22px 14px 8px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.reveal .rotulo{font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--text-dim)}
+.reveal .nome-grande{font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--berry)}
+.reveal .bola-grande{width:46px;height:46px;border-radius:50%;background:var(--c);border:3px solid var(--surface);box-shadow:0 0 0 3px var(--c),0 4px 10px rgba(0,0,0,.18)}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(16px + var(--safe-b));background:var(--text);color:var(--bg);border-radius:var(--radius-md);padding:13px 16px;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:398px;margin:0 auto;display:flex;align-items:center;gap:8px;z-index:50}
+.overlay{position:fixed;inset:0;background:rgba(10,4,8,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--surface);border-radius:var(--radius-lg);padding:20px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;border:1px solid var(--border)}
+.modal h3{font-size:17px}
+.modal p{font-size:13.5px;color:var(--text-dim);line-height:1.5}
+.modal .linha-btn{display:flex;gap:10px}
+.rodape-nota{font-size:11.5px;color:var(--text-faint);text-align:center;padding:6px 10px;line-height:1.5}
+.banner-info{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius-md);background:var(--pine-soft);color:var(--pine);font-size:13px;line-height:1.45;font-weight:600}
+.banner-info b{font-weight:800}
+.skeleton{display:flex;flex-direction:column;gap:12px;padding:40px 0;align-items:center;color:var(--text-dim);font-size:13.5px}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--accent);animation:girar .8s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
+.contagem{font-size:12.5px;color:var(--text-dim);font-weight:700}
+.linha-status{display:flex;align-items:center;justify-content:space-between;gap:10px}
+</style>
+</head>
+<body>
+<div id="app" class="wrap">
+  <div class="skeleton"><div class="spin"></div><p>Abrindo o amigo secreto…</p></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   TROQUE AQUI se um dia reimplantar o Apps Script e a URL mudar.
+   Pegue a URL terminando em /exec na tela de implantação do Apps Script.
+============================================================ */
+var API_URL = 'https://script.google.com/macros/s/AKfycbwLuI8mDpHQKT4pujBSlYSqvFc7GhZAVOA1ZpjfKPrINpxGZMOSkDtjMwDbOJODHjVm/exec';
+
+var IS_MASTER = new URLSearchParams(location.search).get('master') === '1';
+
+var CORES = [
+  { id:'vermelho', nome:'Vermelho', hex:'#E5484D' },
+  { id:'azul',     nome:'Azul',     hex:'#3B82F6' },
+  { id:'amarelo',  nome:'Amarelo',  hex:'#F2C94C' },
+  { id:'verde',    nome:'Verde',    hex:'#22A06B' },
+  { id:'laranja',  nome:'Laranja',  hex:'#F2884B' },
+  { id:'roxo',     nome:'Roxo',     hex:'#8B5CF6' },
+  { id:'rosa',     nome:'Rosa',     hex:'#F2639D' },
+  { id:'preto',    nome:'Preto',    hex:'#1C1C1E' },
+  { id:'branco',   nome:'Branco',   hex:'#FFFFFF' }
+];
+function corPorId(id){ for (var i=0;i<CORES.length;i++){ if (CORES[i].id===id) return CORES[i]; } return null; }
+
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, function(ch){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch];
+  });
+}
+function dotHtml(hex, size){
+  size = size || 16;
+  return '<span class="dot" style="--c:'+hex+';width:'+size+'px;height:'+size+'px"></span>';
+}
+
+/* ---------- ponte com a API (Apps Script) ----------
+   GET pra leitura (sem efeito colateral), POST com corpo text/plain pra
+   ações que alteram dado — o Content-Type text/plain evita o preflight
+   de CORS, que o Apps Script não responde. */
+function apiGet(action, params){
+  var usp = new URLSearchParams(Object.assign({ action: action }, params || {}));
+  return fetch(API_URL + '?' + usp.toString()).then(function(r){ return r.json(); }).then(function(r){
+    if (!r.ok) throw new Error(r.erro || 'Erro na API.');
+    return r.dados;
+  });
+}
+function apiPost(action, params){
+  var payload = Object.assign({ action: action }, params || {});
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  }).then(function(r){ return r.json(); }).then(function(r){
+    if (!r.ok) throw new Error(r.erro || 'Erro na API.');
+    return r.dados;
+  });
+}
+
+var LS_NOME = 'amigoSecreto_meuNome';
+
+var state = {
+  tab: 'participar',
+  participantes: [],
+  sorteioEstado: null,
+  nomeDigitado: '',
+  corEscolhida: null,
+  resultadoNomeDigitado: '',
+  resultadoSituacao: 'parado', // parado | carregando | aguardando | nao-cadastrado | depois-do-sorteio | pronto
+  meuResultado: null,
+  carregandoAcao: false,
+  mostrarConfirmReset: false,
+  erroCarregar: false
+};
+
+try { state.resultadoNomeDigitado = localStorage.getItem(LS_NOME) || ''; } catch(e){}
+
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById('toast-amg');
+  if (el) el.remove();
+  el = document.createElement('div');
+  el.id = 'toast-amg'; el.className = 'toast'; el.textContent = msg;
+  document.body.appendChild(el);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.remove(); }, 3800);
+}
+
+/* ---------- carregamento ---------- */
+function carregarParticipantes(){
+  return apiGet('listarParticipantes').then(function(lista){
+    lista.sort(function(a,b){ return (new Date(a.criadoEm||0)) - (new Date(b.criadoEm||0)); });
+    state.participantes = lista;
+    state.erroCarregar = false;
+    render();
+  }).catch(function(){ state.erroCarregar = true; render(); });
+}
+
+function carregarEstadoMaster(){
+  Promise.all([carregarParticipantes(), apiGet('obterEstadoSorteio')]).then(function(r){
+    state.sorteioEstado = r[1];
+    render();
+  }).catch(function(){ state.erroCarregar = true; render(); });
+}
+
+function verificarResultado(){
+  var nome = (state.resultadoNomeDigitado || '').trim();
+  if (!nome){ state.resultadoSituacao = 'parado'; render(); return; }
+  state.resultadoSituacao = 'carregando'; render();
+  try { localStorage.setItem(LS_NOME, nome); } catch(e){}
+  apiGet('obterMeuResultado', { nome: nome }).then(function(r){
+    state.resultadoSituacao = r.situacao;
+    state.meuResultado = r;
+    render();
+  }).catch(function(){
+    state.resultadoSituacao = 'parado';
+    toast('Não foi possível verificar agora. Tenta de novo.');
+    render();
+  });
+}
+
+/* ---------- ações ---------- */
+function cadastrar(){
+  var nome = (state.nomeDigitado || '').trim();
+  var cor = state.corEscolhida;
+  if (!nome){ toast('Digite seu nome.'); return; }
+  if (!cor){ toast('Escolha uma cor.'); return; }
+  state.carregandoAcao = true; render();
+  apiPost('cadastrarParticipante', { nome: nome, cor: cor }).then(function(r){
+    try { localStorage.setItem(LS_NOME, nome); } catch(e){}
+    toast(r.atualizado ? 'Cadastro atualizado! 🎁' : 'Pronto! Você está no sorteio 🎁');
+    state.carregandoAcao = false;
+    carregarParticipantes();
+  }).catch(function(err){
+    state.carregandoAcao = false;
+    toast((err && err.message) ? err.message : 'Não foi possível salvar agora.');
+    render();
+  });
+}
+
+function realizarSorteio(){
+  if (state.carregandoAcao) return;
+  state.carregandoAcao = true; render();
+  apiPost('realizarSorteio').then(function(){
+    toast('Sorteio realizado! 🎉 Ninguém vê o resultado por aqui — cada um confere pelo link de participante.');
+    carregarEstadoMaster();
+  }).catch(function(err){
+    state.carregandoAcao = false;
+    toast((err && err.message) ? err.message : 'Não foi possível sortear agora.');
+    render();
+  });
+}
+
+function resetarSorteio(){
+  state.carregandoAcao = true; state.mostrarConfirmReset = false; render();
+  apiPost('resetarSorteio').then(function(){
+    toast('Sorteio resetado. Os participantes continuam cadastrados.');
+    carregarEstadoMaster();
+  }).catch(function(){
+    state.carregandoAcao = false;
+    toast('Não foi possível resetar agora.');
+    render();
+  });
+}
+
+/* ---------- render ---------- */
+var appEl;
+function render(){
+  if (!appEl) appEl = document.getElementById('app');
+  if (state.erroCarregar){ appEl.innerHTML = telaErro(); return; }
+  appEl.innerHTML = IS_MASTER ? telaMaster() : telaParticipante();
+}
+
+function telaErro(){
+  return cabecalho('Amigo Secreto', 'Não consegui conectar', '🎁') +
+    '<div class="card vazio"><div class="emoji-grande">📡</div>' +
+    '<p>Não deu pra falar com a planilha agora. Confira sua internet e tenta de novo.</p>' +
+    '<button class="btn btn-secundario" onclick="location.reload()">🔄 Recarregar</button></div>';
+}
+
+function cabecalho(titulo, subtitulo, emoji){
+  return '<div class="topo"><div class="topo-emoji">'+emoji+'</div><div><h1>'+esc(titulo)+'</h1>'+
+    '<div class="sub">'+esc(subtitulo)+'</div></div></div><div class="confete"></div>';
+}
+
+function listaParticipantesHtml(participantes){
+  if (!participantes.length){
+    return '<div class="vazio"><div class="emoji-grande">🙈</div><p>Ainda ninguém se cadastrou. Compartilhe o link com o grupo!</p></div>';
+  }
+  return '<div class="lista">' + participantes.map(function(p){
+    var c = corPorId(p.cor);
+    return '<div class="item-pessoa">' + dotHtml(c ? c.hex : '#CCCCCC', 16) +
+      '<span class="nome">' + esc(p.nome) + '</span>' +
+      '<span class="cor-label">' + esc(c ? c.nome : '—') + '</span></div>';
+  }).join('') + '</div>';
+}
+
+function telaParticipante(){
+  var abaParticipar = state.tab === 'participar';
+  var html = cabecalho('Amigo Secreto', 'Cadastre-se e confira seu sorteado', '🎁');
+  html += '<div class="tabs" role="tablist">' +
+    '<button class="tab-btn" aria-selected="'+abaParticipar+'" onclick="mudarAba(\'participar\')">Participar</button>' +
+    '<button class="tab-btn" aria-selected="'+(!abaParticipar)+'" onclick="mudarAba(\'resultado\')">Meu resultado</button>' +
+  '</div>';
+  html += abaParticipar ? telaCadastro() : telaResultado();
+  html += '<p class="rodape-nota">Seu nome e cor ficam visíveis pra todo mundo cadastrado. Só você vê quem te calhou no sorteio.</p>';
+  return html;
+}
+
+function telaCadastro(){
+  var html = '<div class="card">' +
+    '<label class="field-label">Seu nome</label>' +
+    '<input type="text" id="input-nome" maxlength="60" placeholder="Como te chamam no grupo" autocomplete="off" value="'+esc(state.nomeDigitado)+'" oninput="state.nomeDigitado=this.value">' +
+    '<label class="field-label">Sua cor</label>' +
+    '<div class="swatch-grid">' + CORES.map(function(c){
+      var sel = state.corEscolhida === c.id;
+      return '<button type="button" class="swatch" style="--c:'+c.hex+'" aria-pressed="'+sel+'" onclick="escolherCor(\''+c.id+'\')">' +
+        '<span class="check">✓</span><span class="bola"></span><span class="nome-cor">'+esc(c.nome)+'</span></button>';
+    }).join('') + '</div>' +
+    '<button class="btn btn-primario" '+(state.carregandoAcao?'disabled':'')+' onclick="cadastrar()">' +
+      (state.carregandoAcao ? 'Salvando…' : '🎁 Entrar no sorteio') +
+    '</button></div>';
+  html += '<div class="card card-tight">' +
+    '<div class="linha-status"><span class="field-label" style="text-transform:none;font-size:13px">Quem já entrou</span>' +
+    '<span class="contagem">'+state.participantes.length+'</span></div>' +
+    listaParticipantesHtml(state.participantes) + '</div>';
+  return html;
+}
+
+function telaResultado(){
+  var html = '<div class="card">' +
+    '<label class="field-label">Seu nome (como cadastrou)</label>' +
+    '<input type="text" id="input-resultado-nome" maxlength="60" placeholder="Digite seu nome" autocomplete="off" value="'+esc(state.resultadoNomeDigitado)+'" oninput="state.resultadoNomeDigitado=this.value">' +
+    '<button class="btn btn-primario" onclick="verificarResultado()">🔎 Ver meu resultado</button>' +
+  '</div>';
+
+  if (state.resultadoSituacao === 'carregando'){
+    html += '<div class="card"><div class="skeleton" style="padding:20px 0"><div class="spin"></div><p>Verificando…</p></div></div>';
+  } else if (state.resultadoSituacao === 'aguardando'){
+    html += '<div class="card vazio"><div class="emoji-grande">⏳</div><p>O sorteio ainda não foi feito. Assim que o organizador sortear, volte aqui pra ver quem você tirou.</p></div>';
+  } else if (state.resultadoSituacao === 'nao-cadastrado'){
+    html += '<div class="card vazio"><div class="emoji-grande">🙋</div><p>Não encontrei esse nome entre os cadastrados. Confira a grafia ou cadastre-se na aba "Participar".</p></div>';
+  } else if (state.resultadoSituacao === 'depois-do-sorteio'){
+    html += '<div class="card vazio"><div class="emoji-grande">😅</div><p>Parece que você se cadastrou depois do sorteio ser feito. Fala com o organizador pra resolver.</p></div>';
+  } else if (state.resultadoSituacao === 'pronto'){
+    var r = state.meuResultado;
+    var c = corPorId(r.paraCor);
+    html += '<div class="card"><div class="reveal">' +
+      '<span class="rotulo">Você tirou</span>' +
+      '<span class="nome-grande">'+esc(r.paraNome)+'</span>' +
+      '<div class="bola-grande" style="--c:'+(c?c.hex:'#CCCCCC')+'"></div>' +
+      '<span class="cor-label">Cor escolhida: '+esc(c?c.nome:'—')+'</span>' +
+    '</div></div>';
+  }
+  return html;
+}
+
+function telaMaster(){
+  var html = cabecalho('Amigo Secreto', 'Painel do organizador', '🧑‍🎄');
+  html += '<div class="banner-info">🙈 <span>Você organiza o sorteio aqui, mas <b>nunca vê quem tirou quem</b>. Cada participante confere o próprio resultado pelo link que foi compartilhado com o grupo.</span></div>';
+
+  var realizado = state.sorteioEstado && state.sorteioEstado.realizado;
+
+  html += '<div class="card">' +
+    '<div class="linha-status"><span class="field-label" style="text-transform:none;font-size:13px">Participantes cadastrados</span><span class="contagem">'+state.participantes.length+'</span></div>' +
+    listaParticipantesHtml(state.participantes) + '</div>';
+
+  html += '<div class="card">';
+  if (realizado){
+    html += '<div class="badge badge-pine">✅ Sorteio realizado</div>';
+    html += '<p style="font-size:13px;color:var(--text-dim)">Feito em '+esc(fmtData(state.sorteioEstado.realizadoEm))+', com '+(state.sorteioEstado.total||state.participantes.length)+' participante(s).</p>';
+    html += '<button class="btn btn-perigo" '+(state.carregandoAcao?'disabled':'')+' onclick="pedirReset()">↺ Resetar sorteio</button>';
+  } else {
+    html += '<div class="badge badge-accent">🎲 Ainda não sorteado</div>';
+    html += '<p style="font-size:13px;color:var(--text-dim)">Confirme que todo mundo já se cadastrou antes de sortear — depois de pronto, dá pra resetar e sortear de novo se precisar.</p>';
+    html += '<button class="btn btn-primario" '+((state.carregandoAcao||state.participantes.length<2)?'disabled':'')+' onclick="realizarSorteio()">' +
+      (state.carregandoAcao ? 'Sorteando…' : '🎲 Realizar sorteio') + '</button>';
+    if (state.participantes.length < 2) html += '<p style="font-size:12px;color:var(--text-faint)">Precisa de pelo menos 2 participantes cadastrados.</p>';
+  }
+  html += '</div>';
+  html += '<p class="rodape-nota">Link do organizador — não compartilhe com o grupo. Compartilhe o outro link (sem ?master=1) pra participação.</p>';
+
+  if (state.mostrarConfirmReset){
+    html += '<div class="overlay" onclick="fecharReset()"><div class="modal" onclick="event.stopPropagation()">' +
+      '<h3>Resetar o sorteio?</h3><p>Os participantes continuam cadastrados, mas o resultado atual deixa de valer. Você vai precisar sortear de novo.</p>' +
+      '<div class="linha-btn"><button class="btn btn-secundario" onclick="fecharReset()">Cancelar</button>' +
+      '<button class="btn btn-perigo" onclick="resetarSorteio()">Resetar</button></div></div></div>';
+  }
+  return html;
+}
+
+function fmtData(iso){
+  if (!iso) return '';
+  try {
+    var d = new Date(iso);
+    return d.toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  } catch(e){ return ''; }
+}
+
+window.mudarAba = function(valor){ state.tab = valor; render(); if (valor === 'resultado' && state.resultadoNomeDigitado) verificarResultado(); };
+window.escolherCor = function(id){ state.corEscolhida = id; render(); };
+window.pedirReset = function(){ state.mostrarConfirmReset = true; render(); };
+window.fecharReset = function(){ state.mostrarConfirmReset = false; render(); };
+window.cadastrar = cadastrar;
+window.realizarSorteio = realizarSorteio;
+window.resetarSorteio = resetarSorteio;
+window.verificarResultado = verificarResultado;
+window.state = state;
+
+/* ---------- inicialização ---------- */
+render();
+if (IS_MASTER) carregarEstadoMaster();
+else carregarParticipantes();
+
+})();
+</script>
+</body>
+</html>
